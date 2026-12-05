@@ -41,8 +41,8 @@
   <nav class="navbar" aria-label="Main Navigation">
     <div class="navbar-container">
       <div class="navbar-header">
-        <a class="navbar-brand" href="/" aria-label="Àkàndé Homepage">
-          <img src="{{logo}}" alt="Àkàndé Logo" width="32" height="32" class="d-inline-block" />
+        <a class="navbar-brand" href="/">
+          <img src="{{logo}}" alt="" width="32" height="32" class="d-inline-block" />
           <span class="navbar-brand-text">Àkàndé Voice Assistant</span>
         </a>
 
@@ -81,7 +81,7 @@
 
       <!-- Desktop actions -->
       <div class="navbar-actions d-none d-lg-flex">
-        <button type="button" class="btn search-trigger" id="searchTrigger" aria-label="Search">
+        <button type="button" class="btn search-trigger" id="searchTrigger" aria-keyshortcuts="Meta+K Control+K">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           <span>Search</span>
           <kbd class="search-kbd">⌘K</kbd>
@@ -129,9 +129,9 @@
   </main>
 
   <!-- Top Anchor -->
-  <div class="text-center py-4">
+  <nav class="text-center py-4" aria-label="Back to the top">
     <a href="#main" class="btn btn-outline-dark" aria-label="Back to the top">Back to the top ↑</a>
-  </div>
+  </nav>
 
   <!-- Footer -->
   <footer>
@@ -186,7 +186,7 @@
         <input type="search" id="searchInput" class="search-input" placeholder="Search pages, articles, docs..." aria-label="Search query" autocomplete="off">
         <button type="button" class="search-close" id="searchClose" aria-label="Close search">✕</button>
       </div>
-      <div id="searchResults" class="search-results" role="listbox">
+      <div id="searchResults" class="search-results" role="region" aria-live="polite" aria-label="Search results">
         <div class="search-empty">Type to search...</div>
       </div>
     </div>
