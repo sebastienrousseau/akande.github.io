@@ -733,9 +733,14 @@ li.list-inline-item a:hover {
   transition: opacity 0.2s ease, background-color 0.2s ease;
 }
 
-:root[data-theme-mode="dark"] .apple-expand-all-btn,
-:root:not([data-theme-mode="light"]) .apple-expand-all-btn {
+:root[data-theme-mode="dark"] .apple-expand-all-btn {
   color: #2997ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-mode="light"]) .apple-expand-all-btn {
+    color: #2997ff;
+  }
 }
 
 .apple-expand-all-btn:hover {
@@ -832,9 +837,14 @@ li.list-inline-item a:hover {
   transition: opacity 0.2s ease;
 }
 
-:root[data-theme-mode="dark"] .apple-faq-link-exact,
-:root:not([data-theme-mode="light"]) .apple-faq-link-exact {
+:root[data-theme-mode="dark"] .apple-faq-link-exact {
   color: #2997ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-mode="light"]) .apple-faq-link-exact {
+    color: #2997ff;
+  }
 }
 
 .apple-faq-link-exact:hover {
@@ -880,6 +890,12 @@ img[src*="banner-static-site-generator"] {
 
 :root[data-theme-mode="dark"] .page-banner-img[src$=".svg"],
 :root[data-theme-mode="dark"] .page-banner-wrap img[src$=".svg"],
-:root:not([data-theme-mode="light"]) img[src*="banner-static-site-generator"] {
+:root[data-theme-mode="dark"] img[src*="banner-static-site-generator"] {
   background-color: #111827;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-mode="light"]) img[src*="banner-static-site-generator"] {
+    background-color: #111827;
+  }
 }

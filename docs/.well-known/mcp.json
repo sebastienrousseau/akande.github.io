@@ -14,12 +14,12 @@
   "protocolVersion": "2025-03-26",
   "resources": [],
   "serverInfo": {
-    "name": "Àkàndé",
-    "version": "0.0.56"
+    "name": "Àkàndé Voice Assistant",
+    "version": "0.0.77"
   },
   "tools": [],
   "transport": {
     "type": "http",
-    "url": "https://akande.ai/.well-known/mcp"
+    "url": "https://akande.co/.well-known/mcp"
   }
 }
