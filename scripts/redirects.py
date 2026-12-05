@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Keep the site's renamed addresses working.
 
-GitHub Pages has no server-side redirect, so each old address gets a small
-page that sends the visitor on: a meta refresh for browsers, a canonical
-link and noindex for crawlers, and an ordinary link for anything that
-follows neither. The pages are written after ssg has generated the
-sitemap and feeds, so nothing lists them.
+Cloudflare Workers static assets read a _redirects file at the root of
+the output, so each old address answers with a permanent (301) redirect
+to its new one. A 301 tells search engines the page moved; the meta
+refresh pages GitHub Pages needed answered 200 and were indexed as
+duplicates. The file is written after ssg has generated the sitemap and
+feeds, so nothing lists the old addresses.
 
     python3 scripts/redirects.py public docs
 """
@@ -23,25 +24,6 @@ REDIRECTS = {
     "made-with-shokunin": "made-with-ssg",
 }
 
-PAGE = """<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="refresh" content="0; url=/{target}/" />
-  <meta name="robots" content="noindex, follow" />
-  <link rel="canonical" href="{base}/{target}/" />
-  <title>This page has moved</title>
-</head>
-<body>
-  <main id="main">
-    <h1>This page has moved</h1>
-    <p>It now lives at <a href="/{target}/">{host}/{target}/</a>.</p>
-  </main>
-</body>
-</html>
-"""
-
 
 def base_url(config: Path) -> str:
     """Return base_url from ssg.toml, the site's single source for it."""
@@ -51,25 +33,29 @@ def base_url(config: Path) -> str:
     return match.group(1).rstrip("/")
 
 
-def write_redirects(out: Path, base: str) -> None:
-    """Write one redirect page per entry in REDIRECTS under out."""
-    host = base.split("://", 1)[-1]
+def rules() -> str:
+    """Return the _redirects lines: each old path, with and without its
+    trailing slash, to the new one."""
+    lines = []
+    for old, target in REDIRECTS.items():
+        for source in (f"/{old}", f"/{old}/"):
+            lines.append(f"{source} /{target}/ 301")
+    return "\n".join(lines) + "\n"
+
+
+def write_redirects(out: Path) -> None:
+    """Write _redirects under out, after checking every target exists."""
     for old, target in REDIRECTS.items():
         if not (out / target / "index.html").is_file():
             raise SystemExit(f"redirects: target /{target}/ missing in {out}")
-        page = out / old / "index.html"
-        page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(
-            PAGE.format(base=base, host=host, target=target), encoding="utf-8"
-        )
+    (out / "_redirects").write_text(rules(), encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
-    base = base_url(Path(__file__).resolve().parent.parent / "ssg.toml")
     for folder in argv or ["public"]:
         out = Path(folder)
         if out.is_dir():
-            write_redirects(out, base)
+            write_redirects(out)
             print(f"redirects: {len(REDIRECTS)} old address(es) in {out}")
     return 0
 

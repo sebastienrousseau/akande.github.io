@@ -2,14 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Fail when the built site points search engines at the wrong address.
 
-Checks the output folder that Pages publishes:
+Checks the output folder that Cloudflare publishes:
 
 - every page's canonical link is on the site's own host, never a
   development address such as http://127.0.0.1:8000;
 - sitemap.xml lists only pages that exist, are indexable, and name
   themselves as canonical;
 - no sitemap or feed mentions a development address;
-- every address in scripts/redirects.py forwards to a page that exists;
+- _redirects sends every address in scripts/redirects.py, with a 301,
+  to a page that exists;
 - CNAME holds the bare host, not a DNS zone line.
 
     python3 scripts/check-urls.py docs
@@ -102,13 +103,16 @@ def check_cname(out: Path, base: str) -> list:
     return []
 
 
-def check_redirects(out: Path, redirects: dict) -> list:
+def check_redirects(out: Path) -> list:
+    """_redirects must hold exactly the rules in scripts/redirects.py, every
+    target must be built, and no old address may still be a page."""
     errors = []
-    for old, target in redirects.items():
-        page = out / old / "index.html"
-        want = f'content="0; url=/{target}/"'
-        if not page.is_file() or want not in page.read_text(errors="ignore"):
-            errors.append(f"/{old}/ does not forward to /{target}/")
+    found = out / "_redirects"
+    if not found.is_file() or found.read_text() != redirects.rules():
+        errors.append("_redirects does not match scripts/redirects.py")
+    for old, target in redirects.REDIRECTS.items():
+        if (out / old / "index.html").is_file():
+            errors.append(f"/{old}/ is still a page; it must only redirect")
         if not (out / target / "index.html").is_file():
             errors.append(f"/{target}/ (redirect target) was not built")
     return errors
@@ -120,7 +124,7 @@ def run(out: Path) -> list:
         check_canonicals(out, base, skip={"api"})
         + check_feeds(out)
         + check_sitemap(out, base)
-        + check_redirects(out, redirects.REDIRECTS)
+        + check_redirects(out)
         + check_cname(out, base)
     )
 

@@ -11,9 +11,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sebastienrousseau/akande.github.io/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/akande.github.io/ci.yml?style=for-the-badge&logo=github" alt="Build" /></a>
+  <a href="https://github.com/sebastienrousseau/akande.github.io/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/akande.github.io/quality-gate.yml?style=for-the-badge&logo=github" alt="Build" /></a>
   <a href="https://github.com/sebastienrousseau/akande.github.io/releases"><img src="https://img.shields.io/github/v/release/sebastienrousseau/akande.github.io?style=for-the-badge&color=fc8d62&logo=git" alt="Release" /></a>
-  <a href="https://static-site-generator.com/"><img src="https://img.shields.io/badge/SSG-0.0.56-66c2a5?style=for-the-badge&labelColor=555555&logo=rust" alt="Built with SSG" /></a>
+  <a href="https://static-site-generator.com/"><img src="https://img.shields.io/badge/SSG-0.0.77-66c2a5?style=for-the-badge&labelColor=555555&logo=rust" alt="Built with SSG" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/akande.github.io"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/akande.github.io?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" /></a>
 </p>
 
@@ -35,6 +35,7 @@
 **Operational**
 
 - [Development](#development) — make targets, quality gates, and automated testing
+- [Deployment](#deployment) — Cloudflare Workers static assets
 - [Security](#security) — Subresource Integrity (SRI) and Content Security Policy (CSP)
 - [License](#license) — dual Apache-2.0 and MIT licensing
 
@@ -50,10 +51,11 @@
 
 ### Prerequisites
 
-Ensure you have `ssg` installed via Cargo:
+The ssg version is pinned in `mise.toml`. Install it with
+[mise](https://mise.jdx.dev/):
 
 ```bash
-cargo install ssg
+mise install
 ```
 
 ### Local Build & Development
@@ -64,11 +66,8 @@ Clone the repository and compile the static assets:
 git clone https://github.com/sebastienrousseau/akande.github.io.git
 cd akande.github.io
 
-# Compile with Static Site Generator (SSG)
-ssg build --content _posts --template _layouts --output docs
-
-# Or serve locally using Makefile
-make serve
+# Build public/ and the published copy in docs/
+make build
 ```
 
 ---
@@ -104,9 +103,25 @@ Run automated regression tests and the 10-pillar quality audit:
 # Run repository regression test
 python3 scripts/regression-test.py
 
-# Run portfolio master quality gate
-make test
+# Contrast, front matter, regression and URL checks
+make audit
 ```
+
+---
+
+## Deployment
+
+The committed site in `docs/` is served from Cloudflare Workers static
+assets (`wrangler.jsonc`, `.github/workflows/deploy-cloudflare.yml`):
+
+- a pull request dry-runs the deploy, with no credentials;
+- a push to a `feat/**` branch deploys a preview to workers.dev;
+- a push to `main` deploys production at akande.co.
+
+`docs/_redirects` sends renamed addresses on with a 301, and
+`worker/notFound.js` answers unknown paths with the 404 page and a 404
+status. CI fails when the ssg pin is not the latest release or did not
+build `docs/` (`scripts/check-ssg-pin.py`).
 
 ---
 
